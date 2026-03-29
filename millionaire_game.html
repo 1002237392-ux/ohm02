@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>من سيربح المليون - طاقة الحرارة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at center, #1e3a8a 0%, #0f172a 100%);
+            color: white;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        .logo-glow {
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.8);
+        }
+        .answer-btn {
+            background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
+            border: 2px solid #fbbf24;
+            clip-path: polygon(5% 0, 95% 0, 100% 50%, 95% 100%, 5% 100%, 0 50%);
+            transition: all 0.3s ease;
+        }
+        .answer-btn:hover:not(:disabled) {
+            background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+            cursor: pointer;
+            transform: scale(1.02);
+        }
+        .answer-btn.selected {
+            background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+        }
+        .answer-btn.correct {
+            background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+            border-color: #4ade80;
+            animation: pulse-green 1s infinite;
+        }
+        .answer-btn.wrong {
+            background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+            border-color: #f87171;
+        }
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(74, 222, 128, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+        }
+        .question-box {
+            background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
+            border: 2px solid #fbbf24;
+            border-radius: 1rem;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.2);
+        }
+        .prize-active {
+            background-color: #d97706;
+            color: white;
+            font-weight: bold;
+            border-radius: 0.25rem;
+        }
+        .prize-won {
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="flex-1 flex flex-col items-center justify-center p-4 z-10 absolute inset-0 bg-slate-900 bg-opacity-95">
+        <div class="w-40 h-40 rounded-full border-4 border-yellow-400 logo-glow flex items-center justify-center bg-blue-900 mb-8">
+            <h1 class="text-4xl font-black text-center text-yellow-400 leading-tight">سيربح<br>المليون</h1>
+        </div>
+        <h2 class="text-3xl md:text-5xl font-bold text-white mb-4 text-center">نسخة طاقة الحرارة 🔥</h2>
+        <p class="text-yellow-300 text-2xl font-bold mb-4 text-center">ترحب بكم معلمة الفيزياء: منى مصطفى 👩‍🏫</p>
+        <p class="text-gray-300 text-center mb-8 max-w-md text-lg">اختبر معلوماتك، راجع قوانين طاقة الحرارة، واربح المليون!</p>
+        
+        <div class="w-full max-w-sm mb-8">
+            <input type="text" id="welcome-student-name" placeholder="أدخل اسمك هنا للبدء..." class="w-full p-4 rounded-full text-black text-lg text-center border-4 border-yellow-500 focus:border-yellow-300 outline-none shadow-[0_0_15px_rgba(234,179,8,0.3)]">
+        </div>
+
+        <div class="flex flex-col gap-4 items-center">
+            <button onclick="startGame()" class="px-10 py-4 bg-yellow-500 hover:bg-yellow-400 text-black font-bold rounded-full text-2xl transition-transform hover:scale-110 shadow-[0_0_20px_rgba(234,179,8,0.5)]">
+                ابدأ اللعب الآن! 🚀
+            </button>
+            <button id="share-btn-start" onclick="shareGame('share-btn-start')" class="px-6 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-full text-lg transition-colors shadow-lg flex items-center gap-2 border border-blue-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z" />
+                </svg>
+                مشاركة رابط اللعبة
+            </button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="hidden flex-1 flex flex-col md:flex-row p-4 gap-4 max-w-7xl mx-auto w-full">
+        
+        <!-- Main Game Area -->
+        <div class="flex-1 flex flex-col justify-end pb-10">
+            <!-- Question -->
+            <div class="question-box p-6 md:p-10 mb-8 text-center relative">
+                <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-yellow-500 text-black px-4 py-1 rounded-full font-bold text-sm" id="question-number">السؤال 1</div>
+                
+                <!-- New: Lifeline Button -->
+                <button id="lifeline-btn" onclick="useLifeline()" class="absolute -top-5 right-4 md:right-8 bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-full font-bold text-sm flex items-center gap-2 transition-transform hover:scale-105 shadow-[0_0_15px_rgba(147,51,234,0.6)] border-2 border-purple-300">
+                    <span>مساعدة المعلمة ✨</span>
+                </button>
+                
+                <h2 id="question-text" class="text-xl md:text-3xl font-bold leading-relaxed text-white mt-4">جاري تحميل السؤال...</h2>
+                
+                <!-- New: Hint Container -->
+                <div id="hint-container" class="hidden mt-6 p-4 bg-purple-900 bg-opacity-70 border-2 border-purple-400 rounded-xl text-purple-100 text-sm md:text-lg text-right shadow-inner">
+                    <p id="hint-text">جاري التفكير...</p>
+                </div>
+            </div>
+
+            <!-- Answers -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button onclick="selectAnswer(0)" id="btn-0" class="answer-btn py-4 px-8 text-right relative group" disabled>
+                    <span class="text-yellow-400 font-bold mr-2 text-lg">أ:</span>
+                    <span id="opt-0" class="text-lg md:text-xl font-semibold">خيار 1</span>
+                </button>
+                <button onclick="selectAnswer(1)" id="btn-1" class="answer-btn py-4 px-8 text-right relative group" disabled>
+                    <span class="text-yellow-400 font-bold mr-2 text-lg">ب:</span>
+                    <span id="opt-1" class="text-lg md:text-xl font-semibold">خيار 2</span>
+                </button>
+                <button onclick="selectAnswer(2)" id="btn-2" class="answer-btn py-4 px-8 text-right relative group" disabled>
+                    <span class="text-yellow-400 font-bold mr-2 text-lg">ج:</span>
+                    <span id="opt-2" class="text-lg md:text-xl font-semibold">خيار 3</span>
+                </button>
+                <button onclick="selectAnswer(3)" id="btn-3" class="answer-btn py-4 px-8 text-right relative group" disabled>
+                    <span class="text-yellow-400 font-bold mr-2 text-lg">د:</span>
+                    <span id="opt-3" class="text-lg md:text-xl font-semibold">خيار 4</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Prizes Sidebar -->
+        <div class="w-full md:w-64 bg-blue-900 bg-opacity-50 border-2 border-blue-500 rounded-xl p-4 flex flex-col-reverse justify-start overflow-hidden">
+            <ul id="prize-list" class="space-y-1 text-sm md:text-base font-mono text-center md:text-right">
+                <!-- Prizes will be generated by JS -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Win/End Screen -->
+    <div id="end-screen" class="hidden flex-1 flex flex-col items-center justify-center p-4 z-20 absolute inset-0 bg-slate-900 bg-opacity-95">
+        <h2 id="end-title" class="text-4xl md:text-6xl font-bold text-yellow-400 mb-6 text-center">ألف مبروك! 🏆</h2>
+        <p id="end-msg" class="text-2xl text-white mb-10 text-center">لقد فزت بـ <span id="final-prize" class="text-green-400 font-bold">1,000,000</span> نقطة!</p>
+        
+        <!-- New: Explain Button & Container -->
+        <button id="explain-btn" onclick="explainMistake()" class="hidden mb-6 px-8 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-full text-xl transition-transform hover:scale-105 shadow-[0_0_20px_rgba(147,51,234,0.6)] flex items-center gap-2 border-2 border-purple-300">
+            اشرح لي خطأي يا معلمتي ✨
+        </button>
+        <div id="explanation-container" class="hidden w-full max-w-2xl bg-slate-800 p-6 rounded-2xl border-2 border-purple-500 mb-8 text-right shadow-2xl">
+            <p id="explanation-text" class="text-lg md:text-xl text-purple-200 leading-relaxed font-semibold"></p>
+        </div>
+
+        <div class="flex gap-4 mt-8 items-center">
+            <button onclick="location.reload()" class="text-gray-400 hover:text-white underline text-lg">العب مرة أخرى</button>
+            <span class="text-gray-500">|</span>
+            <button id="share-btn-end" onclick="shareGame('share-btn-end')" class="text-blue-400 hover:text-blue-300 underline text-lg">مشاركة اللعبة مع زملائي</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Gemini API Setup & Integrations ---
+        const apiKey = ""; // API Key is injected by the environment
+        let lifelineUsed = false;
+        let lastWrongQuestion = null;
+
+        async function fetchWithBackoff(prompt, retries = 5) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: "أنتِ منى مصطفى، معلمة فيزياء شغوفة، ذكية، وداعمة لطلاب المرحلة الإعدادية. هدفك هو مساعدة الطلاب على فهم طاقة الحرارة وقوانينها." }] }
+            };
+            
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text || "عذراً، لم أتمكن من التفكير في إجابة الآن.";
+                } catch (error) {
+                    if (i === retries - 1) return "عذراً، واجهت مشكلة في الاتصال بالشبكة. حاول الاعتماد على معلوماتك الفيزيائية الرائعة!";
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        async function useLifeline() {
+            if (lifelineUsed || isWaiting) return;
+            lifelineUsed = true;
+            
+            const btn = document.getElementById('lifeline-btn');
+            const hintContainer = document.getElementById('hint-container');
+            const hintText = document.getElementById('hint-text');
+            
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            btn.disabled = true;
+            hintContainer.classList.remove('hidden');
+            hintText.innerHTML = '<span class="animate-pulse">المعلمة تفكر في تلميح مناسب لك... 🤔</span>';
+            
+            const qData = questions[currentLevel];
+            const prompt = `طالبي يواجه صعوبة في حل هذا السؤال: "${qData.q}". الخيارات المتاحة هي: ${qData.options.join("، ")}. الإجابة الصحيحة هي: ${qData.options[qData.correct]}. 
+            أعطِ الطالب تلميحاً علمياً ذكياً جداً (في سطرين كحد أقصى) يساعده على الاستنتاج دون أن تعطيه الإجابة صراحةً. كوني مشجعة واستخدمي الرموز التعبيرية.`;
+            
+            const response = await fetchWithBackoff(prompt);
+            hintText.innerText = "👩‍🏫 المعلمة منى: " + response;
+        }
+
+        async function explainMistake() {
+            if (!lastWrongQuestion) return;
+            
+            const btn = document.getElementById('explain-btn');
+            const container = document.getElementById('explanation-container');
+            const textEl = document.getElementById('explanation-text');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="animate-pulse">جاري تحضير الشرح... ⏳</span>';
+            container.classList.remove('hidden');
+            textEl.innerText = "جاري كتابة الشرح...";
+            
+            const qData = lastWrongQuestion;
+            const correctText = qData.options[qData.correct];
+            const prompt = `أخطأ طالبي للتو في هذا السؤال: "${qData.q}". الإجابة الصحيحة التي كان يجب عليه اختيارها هي: "${correctText}". 
+            اشرحي له بأسلوب مبسط وعلمي لماذا هذه هي الإجابة الصحيحة بناءً على قوانين الفيزياء الحرارية، في 3 أسطر كحد أقصى. ابدأي الجملة بعبارة مشجعة.`;
+            
+            const response = await fetchWithBackoff(prompt);
+            btn.classList.add('hidden');
+            textEl.innerText = "👩‍🏫 المعلمة منى تقول:\n\n" + response;
+        }
+
+        // --- Audio Synthesizer for Retro Sound Effects ---
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, vol=0.1) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playStartSound() {
+            playTone(440, 'square', 0.2);
+            setTimeout(() => playTone(554, 'square', 0.2), 200);
+            setTimeout(() => playTone(659, 'square', 0.4), 400);
+            setTimeout(() => playTone(880, 'square', 0.6), 600);
+        }
+
+        function playSuspenseSound() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(120, audioCtx.currentTime + 2);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 2);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 2);
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 'sine', 0.15, 0.2); // C5
+            setTimeout(() => playTone(659.25, 'sine', 0.15, 0.2), 150); // E5
+            setTimeout(() => playTone(783.99, 'sine', 0.15, 0.2), 300); // G5
+            setTimeout(() => playTone(1046.50, 'sine', 0.4, 0.2), 450); // C6
+        }
+
+        function playWrongSound() {
+            playTone(300, 'sawtooth', 0.3, 0.2);
+            setTimeout(() => playTone(250, 'sawtooth', 0.3, 0.2), 200);
+            setTimeout(() => playTone(200, 'sawtooth', 0.5, 0.2), 400);
+        }
+
+        // --- Game Logic ---
+        const questions = [
+            {
+                q: "ما هو الرمز الفيزيائي الذي يُعبر عن 'الحرارة النوعية' للمادة في قانون حساب طاقة الحرارة؟",
+                options: ["E", "m", "c", "ΔT"],
+                correct: 2
+            },
+            {
+                q: "لحساب كمية طاقة الحرارة (E) المضافة لجسم لتغيير درجة حرارته دون تغيير حالته، نستخدم القانون:",
+                options: ["E = m / c", "E = m × c × ΔT", "E = m × L", "E = c × ΔT"],
+                correct: 1
+            },
+            {
+                q: "لحساب طاقة الحرارة الكامنة (اللازمة لتغيير حالة المادة كالإنصهار أو الغليان)، نستخدم القانون:",
+                options: ["E = m × L", "E = m × c × ΔT", "E = c / m", "E = L × ΔT"],
+                correct: 0
+            },
+            {
+                q: "بالاعتماد على جدول الحرارة النوعية، أي من المواد التالية تمتلك أعلى حرارة نوعية؟",
+                options: ["الحديد", "الألومنيوم", "الماء", "الرمل"],
+                correct: 2
+            },
+            {
+                q: "ماذا تمثل (ΔT) في قانون حساب طاقة الحرارة؟",
+                options: ["درجة الحرارة النهائية فقط", "التغير (الفرق) في درجة الحرارة", "الزمن المستغرق للتسخين", "درجة حرارة الغرفة"],
+                correct: 1
+            },
+            {
+                q: "جسم كتلته 2 كغم وحرارته النوعية 1000 جول/(كغم.درجة). إذا ارتفعت حرارته بمقدار 5 درجات، كم طاقة الحرارة التي اكتسبها؟",
+                options: ["10,000 جول", "5,000 جول", "2,000 جول", "50,000 جول"],
+                correct: 0
+            },
+            {
+                q: "أثناء غليان الماء (تحوله من سائل إلى غاز) في وعاء مفتوح، ماذا يحدث لدرجة حرارته رغم استمرار التسخين؟",
+                options: ["ترتفع باستمرار", "تنخفض ببطء", "تتذبذب", "تبقى ثابتة عند 100 درجة مئوية"],
+                correct: 3
+            },
+            {
+                q: "إذا علمت أن الحرارة النوعية للماء هي 4200. ما مقدار الطاقة اللازمة لتسخين 0.5 كغم من الماء لترتفع حرارته 10 درجات؟",
+                options: ["42,000 جول", "21,000 جول", "8,400 جول", "4,200 جول"],
+                correct: 1
+            },
+            {
+                q: "ما هي وحدة قياس 'الحرارة الكامنة للانصهار أو الغليان'؟",
+                options: ["جول / كغم", "درجة مئوية", "جول / (كغم.درجة)", "كغم / جول"],
+                correct: 0
+            },
+            {
+                q: "إذا كانت الحرارة الكامنة لغليان الماء هي 2,256,000 جول/كغم. كم نحتاج لتبخير 2 كغم من الماء بدرجة الغليان؟",
+                options: ["2,256,000 جول", "1,128,000 جول", "4,512,000 جول", "200,000 جول"],
+                correct: 2
+            },
+            {
+                q: "لماذا لا ينصهر الثلج المتراكم دفعة واحدة عندما تشرق الشمس وترتفع حرارة الجو فوق الصفر؟",
+                options: ["لأن لونه أبيض يعكس الحرارة", "لأنه يحتاج لامتصاص كمية كبيرة من طاقة الحرارة الكامنة للانصهار", "لأن كتلته تزداد في النهار", "لأن الشمس لا تصدر طاقة حرارية كافية"],
+                correct: 1
+            },
+            {
+                q: "قطعة ألومنيوم (c=910) كتلتها 1 كغم، انخفضت حرارتها بمقدار 10 درجات مئوية. كم طاقة الحرارة المنطلقة (المفقودة) منها؟",
+                options: ["91 جول", "9,100 جول", "910 جول", "10,000 جول"],
+                correct: 1
+            },
+            {
+                q: "الحرارة الكامنة لانصهار الجليد حوالي 333,000 جول/كغم، فهذا يعني أننا نحتاج هذه الطاقة لتحويل:",
+                options: ["1 كغم جليد (0 مئوية) إلى ماء (0 مئوية)", "1 كغم ماء إلى بخار", "1 كغم جليد إلى ماء بدرجة 100", "أي كمية من الجليد إلى سائل"],
+                correct: 0
+            },
+            {
+                q: "سخنا كتلتين متساويتين (1 كغم) من الماء والحديد بنفس كمية طاقة الحرارة. أي المادتين سترتفع درجة حرارتها أكثر؟",
+                options: ["الماء، لأن حرارته النوعية أكبر", "الحديد، لأن حرارته النوعية أقل", "سترتفع حرارتهما بنفس المقدار", "لا يمكن المعرفة بدون ميزان حرارة"],
+                correct: 1
+            },
+            {
+                q: "سؤال المليون: طاقة الحرارة المضافة إلى جسم (دون تغيير حالته) تتعلق بشكل مباشر بـ:",
+                options: ["وزنه وحجمه فقط", "كتلته، حرارته النوعية، والتغير في درجة حرارته", "درجة حرارة الغرفة وسرعة الجسم", "نوع المادة فقط"],
+                correct: 1
+            }
+        ];
+
+        const prizes = ["100", "200", "300", "500", "1,000", "2,000", "4,000", "8,000", "16,000", "32,000", "64,000", "125,000", "250,000", "500,000", "1,000,000"];
+        let currentLevel = 0;
+        let isWaiting = false;
+        let playerName = "";
+
+        function startGame() {
+            const nameInput = document.getElementById('welcome-student-name').value.trim();
+            if (!nameInput) {
+                alert("الرجاء كتابة اسمك قبل بدء اللعبة!");
+                return;
+            }
+            playerName = nameInput;
+
+            // Reset AI state
+            lifelineUsed = false;
+            lastWrongQuestion = null;
+            const lifelineBtn = document.getElementById('lifeline-btn');
+            lifelineBtn.classList.remove('opacity-50', 'cursor-not-allowed', 'hidden');
+            lifelineBtn.disabled = false;
+            document.getElementById('explanation-container').classList.add('hidden');
+
+            initAudio();
+            playStartSound();
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            renderPrizes();
+            loadQuestion();
+        }
+
+        function renderPrizes() {
+            const list = document.getElementById('prize-list');
+            list.innerHTML = '';
+            // Render from bottom to top
+            for (let i = 0; i < prizes.length; i++) {
+                const li = document.createElement('li');
+                li.className = `p-2 px-4 transition-colors ${i === currentLevel ? 'prize-active' : (i < currentLevel ? 'prize-won' : 'text-gray-400')}`;
+                li.innerHTML = `<span class="mr-4 text-sm">${i + 1}</span> <span>${prizes[i]}</span>`;
+                list.appendChild(li);
+            }
+        }
+
+        function loadQuestion() {
+            if (currentLevel >= questions.length) {
+                showEndScreen(true);
+                return;
+            }
+
+            isWaiting = false;
+            document.getElementById('hint-container').classList.add('hidden'); // Hide hint on new question
+            
+            const qData = questions[currentLevel];
+            
+            document.getElementById('question-number').innerText = `السؤال ${currentLevel + 1}`;
+            document.getElementById('question-text').innerText = qData.q;
+            
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`btn-${i}`);
+                btn.className = "answer-btn py-4 px-8 text-right relative group"; // reset classes
+                btn.disabled = false;
+                document.getElementById(`opt-${i}`).innerText = qData.options[i];
+            }
+            renderPrizes();
+        }
+
+        function selectAnswer(index) {
+            if (isWaiting) return;
+            isWaiting = true;
+            initAudio();
+            playSuspenseSound();
+
+            const selectedBtn = document.getElementById(`btn-${index}`);
+            selectedBtn.classList.add('selected');
+
+            // Disable all buttons
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`btn-${i}`).disabled = true;
+            }
+
+            // Wait a bit for suspense
+            setTimeout(() => {
+                const correctIndex = questions[currentLevel].correct;
+                const correctBtn = document.getElementById(`btn-${correctIndex}`);
+
+                if (index === correctIndex) {
+                    // Correct answer
+                    selectedBtn.classList.remove('selected');
+                    selectedBtn.classList.add('correct');
+                    playCorrectSound();
+                    
+                    setTimeout(() => {
+                        currentLevel++;
+                        loadQuestion();
+                    }, 2000);
+                } else {
+                    // Wrong answer
+                    lastWrongQuestion = questions[currentLevel]; // Save for AI explanation
+                    selectedBtn.classList.remove('selected');
+                    selectedBtn.classList.add('wrong');
+                    correctBtn.classList.add('correct');
+                    playWrongSound();
+                    
+                    setTimeout(() => {
+                        showEndScreen(false);
+                    }, 2500);
+                }
+            }, 2000); // 2 seconds of suspense
+        }
+
+        function showEndScreen(isWin) {
+            document.getElementById('game-screen').classList.add('hidden');
+            const endScreen = document.getElementById('end-screen');
+            endScreen.classList.remove('hidden');
+
+            const title = document.getElementById('end-title');
+            const msg = document.getElementById('end-msg');
+            const explainBtn = document.getElementById('explain-btn');
+
+            if (isWin) {
+                title.innerText = `ألف مبروك يا ${playerName}! 🏆`;
+                title.className = "text-4xl md:text-6xl font-bold text-yellow-400 mb-6 text-center";
+                msg.innerHTML = `عمل رائع يا ${playerName}، لقد أجبت على جميع الأسئلة الـ 15 وفزت بـ <span class="text-green-400 font-bold">1,000,000</span> نقطة!`;
+                explainBtn.classList.add('hidden');
+                
+                // Play winning melody
+                playTone(523.25, 'triangle', 0.2, 0.2);
+                setTimeout(() => playTone(659.25, 'triangle', 0.2, 0.2), 200);
+                setTimeout(() => playTone(783.99, 'triangle', 0.2, 0.2), 400);
+                setTimeout(() => playTone(1046.50, 'triangle', 0.6, 0.2), 600);
+            } else {
+                title.innerText = `حظاً أوفر يا ${playerName}! 😔`;
+                title.className = "text-4xl md:text-6xl font-bold text-red-500 mb-6 text-center";
+                const prizeWon = currentLevel > 0 ? prizes[currentLevel - 1] : "0";
+                msg.innerHTML = `لقد انتهت اللعبة يا ${playerName}، ورصيدك هو <span class="text-yellow-400 font-bold">${prizeWon}</span> نقطة.`;
+                
+                // Show Explain Button
+                explainBtn.classList.remove('hidden');
+                explainBtn.disabled = false;
+                explainBtn.innerHTML = 'اشرح لي خطأي يا معلمتي ✨';
+            }
+        }
+
+        function shareGame(btnId) {
+            // 🌟 ملاحظة للمعلمة: ضعي رابط موقعك الحقيقي بين علامتي التنصيص هنا بعد رفع اللعبة على الإنترنت
+            // مثال: const finalGameUrl = "https://my-physics-game.netlify.app";
+            const finalGameUrl = ""; 
+            
+            const url = finalGameUrl || window.location.href;
+            const shareBtn = document.getElementById(btnId);
+            const originalText = shareBtn.innerHTML;
+
+            // تنبيه إذا كان الرابط مؤقتاً (داخل بيئة التطوير الحالية)
+            if (!finalGameUrl && (url.includes("blob:") || url.includes("googleusercontent") || url.includes("sandbox"))) {
+                alert("ملاحظة هامة يا معلمة منى 👩‍🏫:\n\nأنتِ حالياً في بيئة التطوير. الرابط المنسوخ الآن هو رابط مؤقت ولن يعمل مع الطلاب.\n\nلمشاركة اللعبة بشكل حقيقي: يرجى حفظ ملف الـ HTML ورفعه على استضافة مجانية (مثل Tiiny.host أو Netlify) ثم وضع الرابط الجديد في الكود.");
+            }
+
+            // محاولة استخدام واجهة المشاركة الأصلية (للهواتف والأجهزة الداعمة)
+            if (navigator.share) {
+                navigator.share({
+                    title: 'من سيربح المليون - طاقة الحرارة',
+                    text: 'تحداني في لعبة طاقة الحرارة! هل يمكنك ربح المليون؟ 🏆',
+                    url: url
+                }).catch((error) => console.log('خطأ في المشاركة', error));
+            } else {
+                // بديل: النسخ إلى الحافظة
+                const tempInput = document.createElement("input");
+                tempInput.value = url;
+                // التأكد من أن العنصر غير مرئي ولكن يمكن تحديده
+                tempInput.style.position = "absolute";
+                tempInput.style.left = "-9999px";
+                document.body.appendChild(tempInput);
+                
+                // تحديد النص بطريقة متوافقة مع جميع الأجهزة (بما فيها الهواتف)
+                tempInput.select();
+                tempInput.setSelectionRange(0, 99999); 
+                
+                try {
+                    document.execCommand("copy");
+                    shareBtn.innerHTML = "✅ تم نسخ الرابط!";
+                } catch (err) {
+                    shareBtn.innerHTML = "❌ فشل النسخ";
+                }
+                
+                document.body.removeChild(tempInput);
+                setTimeout(() => { shareBtn.innerHTML = originalText; }, 2000);
+            }
+        }
+    </script>
+</body>
+</html>
